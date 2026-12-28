@@ -7,7 +7,7 @@ import 'swiper/css';
 import 'swiper/css/pagination';
 import {useLang} from './Language';
 
-export function CardSlider({children,label,delay=5500,desktopSlides=4,className=''}:{children:ReactNode;label:string;delay?:number;desktopSlides?:number;className?:string}){
+export function CardSlider({children,label,delay=5500,desktopSlides=4,className='',loop=false}:{children:ReactNode;label:string;delay?:number;desktopSlides?:number;className?:string;loop?:boolean}){
   const {tr}=useLang();
   const [swiper,setSwiper]=useState<SwiperType>();
   const items=Children.toArray(children);
@@ -20,9 +20,10 @@ export function CardSlider({children,label,delay=5500,desktopSlides=4,className=
       spaceBetween={14}
       slidesPerView={1.12}
       grabCursor
-      rewind
+      loop={loop}
+      rewind={!loop}
       watchOverflow
-      autoplay={{delay,disableOnInteraction:true,pauseOnMouseEnter:true}}
+      autoplay={{delay,disableOnInteraction:false,pauseOnMouseEnter:true}}
       pagination={{clickable:true}}
       breakpoints={{
         640:{slidesPerView:2,spaceBetween:16},

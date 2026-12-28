@@ -3,72 +3,72 @@ import {Link} from 'react-router-dom';
 import {ArrowRight} from 'lucide-react';
 import {AnimatePresence,motion} from 'framer-motion';
 import {useLang} from './Language';
-import {Placeholder} from './Ornaments';
+import {PhotoSlot} from './Media';
 import {intros,entryPath,type Localized} from '../data/content';
 
 type MetaItem={label:Localized;value:Localized};
-type TabMeta={tab:Localized;eyebrow:Localized;placeholderTitle:Localized;placeholderBody:Localized;facts:MetaItem[]};
+type TabMeta={tab:Localized;eyebrow:Localized;imgAlt:Localized;body:Localized;subNote:Localized;facts:MetaItem[]};
 
 const tabMeta:Record<string,TabMeta>={
   'temple':{
     tab:{hi:'श्री राधावल्लभ मंदिर',en:'Shri Radhavallabh Mandir'},
     eyebrow:{hi:'पावन धाम',en:'Sacred Dham'},
-    placeholderTitle:{hi:'मंदिर परिचय — प्रामाणिक सामग्री प्रतीक्षित',en:'Temple Overview — Verified Content Pending'},
-    placeholderBody:{hi:'श्रीधाम वृन्दावन स्थित श्री राधावल्लभ लाल जी मंदिर का इतिहास, स्थापत्य, परम्परा एवं प्राकट्य विवरण मंदिर की स्वीकृति के बाद यहाँ प्रकाशित होगा।',en:'History, architecture, traditions and heritage details of Shri Radhavallabh Lal Ji Mandir, Vrindavan will be published here once approved by the temple.'},
+    imgAlt:{hi:'श्री राधावल्लभ लाल जी मंदिर फ़ोटो स्थान',en:'Shri Radhavallabh Lal Ji Mandir photo'},
+    body:{hi:'श्रीधाम वृन्दावन में स्थित श्री राधावल्लभ लाल जी मंदिर प्रेम-भक्ति और रस-उपासना का अत्यंत पावन केंद्र है। सोलहवीं शताब्दी से इस धाम में अनन्य भाव से नित्य अष्टयाम सेवा, श्रृंगार, समाज गायन एवं उत्सव परम्परा का निर्वाह होता आ रहा है।',en:'Situated in Shridham Vrindavan, Shri Radhavallabh Lal Ji Mandir is a revered seat of love-centered devotion and rasa-upasana, where daily Ashtayam seva, shringar, samaj gayan and seasonal festivals have flourished for centuries.'},
+    subNote:{hi:'गर्भगृह में श्री लाल जू के वाम पार्श्व में श्री राधारानी की प्रतीकात्मक गद्दी एवं स्वर्ण मुकुट विराजमान रहते हैं।',en:'Beside Shri Lal Ju rests the symbolic golden throne and crown honoring the supreme grace of Shri Radha Rani.'},
     facts:[
-      {label:{hi:'स्थान',en:'LOCATION'},value:{hi:'श्रीधाम वृन्दावन',en:'Shridham Vrindavan'}},
-      {label:{hi:'संप्रदाय',en:'SAMPRADAYA'},value:{hi:'राधावल्लभ',en:'Radhavallabh'}},
+      {label:{hi:'स्थान',en:'LOCATION'},value:{hi:'श्रीधाम वृन्दावन, मथुरा',en:'Vrindavan, Mathura'}},
+      {label:{hi:'संप्रदाय',en:'SAMPRADAYA'},value:{hi:'राधावल्लभ संप्रदाय',en:'Radhavallabh Sampradaya'}},
       {label:{hi:'आराध्य',en:'PRESIDING DEITY'},value:{hi:'श्री राधावल्लभ लाल जू',en:'Shri Radhavallabh Lal Ju'}},
-      {label:{hi:'सेवा परम्परा',en:'SEVA TRADITION'},value:{hi:'अष्टयाम सेवा',en:'Ashtayam Seva'}},
+      {label:{hi:'सेवा परम्परा',en:'SEVA TRADITION'},value:{hi:'अष्टयाम सेवा पद्धति',en:'Ashtayam Seva'}},
     ],
   },
   'hit-harivansh':{
     tab:{hi:'श्री हित हरिवंश महाप्रभु',en:'Shri Hit Harivansh Mahaprabhu'},
     eyebrow:{hi:'संस्थापक आचार्य',en:'Founder Acharya'},
-    placeholderTitle:{hi:'जीवनी — प्रामाणिक सामग्री प्रतीक्षित',en:'Biography — Verified Content Pending'},
-    placeholderBody:{hi:'गोस्वामी श्री हित हरिवंश महाप्रभु जी का प्राकट्य चरित्र, श्री राधावल्लभ लाल जी की सेवा-स्थापना, श्री हित चौरासी एवं राधावल्लभ संप्रदाय का आधिकारिक परिचय यहाँ प्रकाशित होगा।',en:'Verified biography of Goswami Shri Hit Harivansh Mahaprabhu Ji, establishment of Shri Radhavallabh Lal Ji’s seva, Shri Hit Chaurasi and the Radhavallabh Sampradaya will appear here.'},
+    imgAlt:{hi:'श्री हित हरिवंश महाप्रभु जी चित्र स्थान',en:'Shri Hit Harivansh Mahaprabhu Ji photo'},
+    body:{hi:'वंशी प्रेमावतार गोस्वामी श्री हित हरिवंश महाप्रभु जी राधावल्लभ संप्रदाय के संस्थापक आचार्य हैं। आपने अनन्य प्रेम, समर्पण और श्री राधारानी की कृपा को सर्वोपरि रखते हुए “श्री हित चौरासी” एवं “श्री राधासुधानिधि” जैसे दिव्य ग्रंथों की धरोहर प्रदान की।',en:'Goswami Shri Hit Harivansh Mahaprabhu Ji founded the Radhavallabh Sampradaya, centering devotion on selfless prema-bhakti and the grace of Shri Radha Rani. His revered compositions include “Shri Hit Chaurasi” and “Shri Radhasudhanidhi.”'},
+    subNote:{hi:'महाप्रभु जी के प्राकट्य उत्सव को संप्रदाय में प्रतिवर्ष अत्यंत उल्लास के साथ “हितोत्सव” के रूप में मनाया जाता है।',en:'His sacred appearance is celebrated each year across the tradition as “Hitotsav.”'},
     facts:[
       {label:{hi:'भूमिका',en:'LINEAGE'},value:{hi:'संस्थापक आचार्य',en:'Founder Acharya'}},
-      {label:{hi:'संप्रदाय',en:'SAMPRADAYA'},value:{hi:'राधावल्लभ',en:'Radhavallabh'}},
+      {label:{hi:'प्राकट्य स्थल',en:'BIRTHPLACE'},value:{hi:'श्री बाद ग्राम, मथुरा',en:'Shri Baad Gram, Mathura'}},
       {label:{hi:'मुख्य ग्रंथ',en:'PRINCIPAL GRANTH'},value:{hi:'श्री हित चौरासी',en:'Shri Hit Chaurasi'}},
-      {label:{hi:'उत्सव',en:'UTSAV'},value:{hi:'हितोत्सव (तिथि सत्यापन प्रतीक्षित)',en:'Hitotsav (date pending)'}},
+      {label:{hi:'मुख्य उत्सव',en:'UTSAV'},value:{hi:'हितोत्सव',en:'Hitotsav'}},
     ],
   },
   'radhavallabh-lal':{
     tab:{hi:'श्री राधावल्लभ लाल जी',en:'Shri Radhavallabh Lal Ji'},
     eyebrow:{hi:'आराध्य स्वरूप',en:'Presiding Deity'},
-    placeholderTitle:{hi:'स्वरूप परिचय — प्रामाणिक सामग्री प्रतीक्षित',en:'Deity Introduction — Verified Content Pending'},
-    placeholderBody:{hi:'ठाकुर श्री हित राधावल्लभ लाल जू के दिव्य स्वरूप, श्रृंगार, अष्टयाम सेवा और रसिक परम्परा की विस्तृत आधिकारिक जानकारी मंदिर द्वारा उपलब्ध कराए जाने पर यहाँ प्रस्तुत होगी।',en:'Verified details on Thakur Shri Hit Radhavallabh Lal Ju’s divine form, shringar, ashtayam seva and rasik tradition will be published once supplied by the temple.'},
+    imgAlt:{hi:'श्री राधावल्लभ लाल जी चित्र स्थान',en:'Shri Radhavallabh Lal Ji photo'},
+    body:{hi:'ठाकुर श्री हित राधावल्लभ लाल जू इस संप्रदाय के परम आराध्य हैं। प्रातः मंगल समय से रात्रि शयन समय तक ऋतु एवं उत्सव के अनुरूप दिव्य पोशाक, पुष्प श्रृंगार, इत्र, भोग और समाज गायन के माध्यम से लाल जू की लाड़-चाव सहित सेवा की जाती है।',en:'Thakur Shri Hit Radhavallabh Lal Ju is the beloved presiding deity of the tradition. From dawn Mangala to night Shayan, daily worship unfolds with seasonal poshak, flowers, natural itra, bhog offerings and devotional samaj gayan.'},
+    subNote:{hi:'पाटोत्सव (कार्तिक सुदी तेरस), राधाष्टमी, झूलन एवं खिचड़ी उत्सव में विशेष दर्शन होते हैं।',en:'Special darshan adorns Patotsav (Kartik Sudi Teras), Radhashtami, Jhulan and Khichdi Utsav.'},
     facts:[
       {label:{hi:'संप्रदाय',en:'SAMPRADAYA'},value:{hi:'राधावल्लभ',en:'Radhavallabh'}},
       {label:{hi:'धाम',en:'DHAM'},value:{hi:'श्रीधाम वृन्दावन',en:'Shridham Vrindavan'}},
-      {label:{hi:'सेवा',en:'DAILY SEVA'},value:{hi:'अष्टयाम सेवा',en:'Ashtayam Seva'}},
-      {label:{hi:'दर्शन',en:'DARSHAN'},value:{hi:'नित्य एवं उत्सव दर्शन',en:'Daily & festival darshan'}},
+      {label:{hi:'सेवा क्रम',en:'DAILY SEVA'},value:{hi:'मंगला से शयन',en:'Mangala to Shayan'}},
+      {label:{hi:'पाटोत्सव',en:'PATOTSAV'},value:{hi:'कार्तिक सुदी तेरस',en:'Kartik Sudi Teras'}},
     ],
   },
   'acharya':{
     tab:{hi:'श्री आचार्य जी',en:'Shri Acharya Ji'},
     eyebrow:{hi:'वर्तमान आचार्य',en:'Present Acharya'},
-    placeholderTitle:{hi:'आचार्य परिचय — प्रामाणिक सामग्री प्रतीक्षित',en:'Acharya Profile — Verified Content Pending'},
-    placeholderBody:{hi:'आचार्य श्री हित निमिष गोस्वामी जी महाराज का आधिकारिक जीवन-परिचय, परम्परा मार्गदर्शन एवं सेवा प्रकल्पों का विवरण मंदिर स्वीकृति के बाद यहाँ प्रकाशित किया जाएगा।',en:'Official biography, spiritual guidance and seva leadership details of Acharya Shri Hit Nimish Goswami Ji Maharaj will be published after temple approval.'},
+    imgAlt:{hi:'आचार्य श्री चित्र स्थान',en:'Acharya Shri photo'},
+    body:{hi:'श्री हित हरिवंश महाप्रभु जी की पावन गोस्वामी वंशावली में वर्तमान आचार्य श्री हित निमिष गोस्वामी जी महाराज मंदिर की सनातन सेवा परम्परा, उत्सव आयोजन एवं श्री ब्रज हित शरणम् ट्रस्ट के लोककल्याणकारी प्रकल्पों का मार्गदर्शन कर रहे हैं।',en:'Continuing the unbroken Goswami lineage of Shri Hit Harivansh Mahaprabhu Ji, present Acharya Shri Hit Nimish Goswami Ji Maharaj guides the temple’s traditional seva, festivals and the charitable initiatives of Shri Brij Hit Sharanam Trust.'},
+    subNote:{hi:'दीक्षा एवं सेवा मार्गदर्शन हेतु श्रद्धालु मंदिर कार्यालय (+91 81681 00515) से संपर्क कर सकते हैं।',en:'Devotees seeking Guru Diksha or seva guidance may contact the temple office (+91 81681 00515).'},
     facts:[
       {label:{hi:'पद',en:'TITLE'},value:{hi:'वर्तमान आचार्य',en:'Present Acharya'}},
       {label:{hi:'संप्रदाय',en:'SAMPRADAYA'},value:{hi:'राधावल्लभ',en:'Radhavallabh'}},
       {label:{hi:'धाम',en:'DHAM'},value:{hi:'श्रीधाम वृन्दावन',en:'Shridham Vrindavan'}},
-      {label:{hi:'विवरण',en:'DETAILS'},value:{hi:'सत्यापन प्रतीक्षित',en:'Pending verification'}},
+      {label:{hi:'सेवा प्रकल्प',en:'INITIATIVES'},value:{hi:'श्री ब्रज हित शरणम् ट्रस्ट',en:'Shri Brij Hit Sharanam Trust'}},
     ],
   },
 };
-
-const archPath='M50 3C54 11 61 15 70 15C73 24 80 30 89 32C91 41 95 49 100 54V128H0V54C5 49 9 41 11 32C20 30 27 24 30 15C39 15 46 11 50 3Z';
-const archClipPath='M0.50 0.023C0.54 0.086 0.61 0.117 0.70 0.117C0.73 0.188 0.80 0.234 0.89 0.250C0.91 0.320 0.95 0.383 1 0.422V1H0V0.422C0.05 0.383 0.09 0.320 0.11 0.250C0.20 0.234 0.27 0.188 0.30 0.117C0.39 0.117 0.46 0.086 0.50 0.023Z';
 
 export function ShrijiSpotlight(){
   const {t,tr}=useLang();
   const [activeSlug,setActiveSlug]=useState(intros[0].slug);
   const entry=intros.find(e=>e.slug===activeSlug)??intros[0];
   const meta=tabMeta[entry.slug]??tabMeta[intros[0].slug];
-  const clipId=`shriji-arch-${entry.slug}`;
 
   return <div className="shriji-spotlight">
     <div className="shriji-tabs" role="tablist" aria-label={tr('श्रीजी परिचय श्रेणियाँ','Discover Shriji tabs')}>
@@ -99,21 +99,8 @@ export function ShrijiSpotlight(){
         transition={{duration:0.25}}
       >
         <div className="shriji-portrait">
-          <div className="scallop-arch">
-            <svg width="0" height="0" aria-hidden="true" style={{position:'absolute'}}>
-              <defs>
-                <clipPath id={clipId} clipPathUnits="objectBoundingBox"><path d={archClipPath}/></clipPath>
-              </defs>
-            </svg>
-            <div className="scallop-arch-inner" style={{clipPath:`url(#${clipId})`}}>
-              {entry.image
-                ?<img src={entry.image} alt={t(entry.title)}/>
-                :<Placeholder label={tr('प्रामाणिक चित्र प्रतीक्षित','Verified portrait pending')} kind={entry.slug==='temple'?'temple':'portrait'}/>
-              }
-            </div>
-            <svg viewBox="0 0 100 128" preserveAspectRatio="none" className="scallop-arch-border" aria-hidden="true">
-              <path d={archPath} fill="none" stroke="var(--gold)" strokeWidth="1.6"/>
-            </svg>
+          <div className="shriji-clean-photo">
+            {entry.image?<img src={entry.image} alt={t(meta.imgAlt)}/>:<PhotoSlot label={t(meta.imgAlt)}/>}
           </div>
         </div>
 
@@ -121,15 +108,9 @@ export function ShrijiSpotlight(){
           <div className="shriji-eyebrow"><span/>{t(meta.eyebrow)}<span/></div>
           <h3>{t(entry.title)}</h3>
 
-          <div className="shriji-bio-box">
-            <small>{t(meta.placeholderTitle)}</small>
-            <p>{t(meta.placeholderBody)}</p>
-            <div className="shriji-bio-lines" aria-hidden="true">
-              <span style={{width:'92%'}}/>
-              <span style={{width:'78%'}}/>
-              <span style={{width:'85%'}}/>
-              <span style={{width:'54%'}}/>
-            </div>
+          <div className="shriji-prose-card">
+            <p>{t(meta.body)}</p>
+            <small>{t(meta.subNote)}</small>
           </div>
 
           <div className="shriji-facts">

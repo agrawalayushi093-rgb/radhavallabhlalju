@@ -1,7 +1,7 @@
 import {useEffect,useMemo,useState} from 'react';
 import {Sunrise,Flame,Flower2,UtensilsCrossed,Bell,Sunset,Moon,Clock} from 'lucide-react';
 import {useLang} from './Language';
-import {darshanConfig,type Localized} from '../data/content';
+import {darshanConfig,type Localized,type Schedule} from '../data/content';
 import {computeDarshan} from '../services/content';
 
 type AartiMeta={key:string;short:Localized;full:Localized;icon:typeof Sunrise;pos:'top'|'bottom';pct:number};
@@ -15,6 +15,28 @@ const defaultAartis:AartiMeta[]=[
   {key:'sandhya',short:{hi:'संध्या',en:'Sandhya'},full:{hi:'संध्या आरती',en:'Sandhya Aarti'},icon:Sunset,pos:'bottom',pct:82},
   {key:'shayan',short:{hi:'शयन',en:'Shayan'},full:{hi:'शयन आरती',en:'Shayan Aarti'},icon:Moon,pos:'top',pct:94},
 ];
+
+// Typical publicly referenced seasonal timings (clearly marked as reference — confirm with temple office)
+const referenceSchedules:Record<'winter'|'summer',Schedule[]>={
+  winter:[
+    {label:{hi:'मंगला आरती',en:'Mangala Aarti'},start:'05:30',end:'06:00'},
+    {label:{hi:'धूप आरती',en:'Dhup Aarti'},start:'08:00',end:'08:30'},
+    {label:{hi:'श्रृंगार आरती',en:'Shringar Aarti'},start:'09:00',end:'10:30'},
+    {label:{hi:'राजभोग आरती',en:'Rajbhog Aarti'},start:'11:30',end:'12:30'},
+    {label:{hi:'उत्थापन आरती',en:'Utthapan Aarti'},start:'17:00',end:'17:30'},
+    {label:{hi:'संध्या आरती',en:'Sandhya Aarti'},start:'18:30',end:'19:15'},
+    {label:{hi:'शयन आरती',en:'Shayan Aarti'},start:'20:30',end:'21:00'},
+  ],
+  summer:[
+    {label:{hi:'मंगला आरती',en:'Mangala Aarti'},start:'05:00',end:'05:30'},
+    {label:{hi:'धूप आरती',en:'Dhup Aarti'},start:'07:30',end:'08:00'},
+    {label:{hi:'श्रृंगार आरती',en:'Shringar Aarti'},start:'08:30',end:'10:00'},
+    {label:{hi:'राजभोग आरती',en:'Rajbhog Aarti'},start:'11:00',end:'12:00'},
+    {label:{hi:'उत्थापन आरती',en:'Utthapan Aarti'},start:'17:30',end:'18:00'},
+    {label:{hi:'संध्या आरती',en:'Sandhya Aarti'},start:'19:00',end:'19:45'},
+    {label:{hi:'शयन आरती',en:'Shayan Aarti'},start:'21:00',end:'21:30'},
+  ],
+};
 
 function getISTParts(date:Date){
   const parts=new Intl.DateTimeFormat('en-GB',{
@@ -64,9 +86,9 @@ function AnalogISTClock({now}:{now:Date}){
       <svg viewBox="0 0 240 240">
         <defs>
           <linearGradient id="bezel-gold" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#e5c879"/>
-            <stop offset="50%" stopColor="#b88d35"/>
-            <stop offset="100%" stopColor="#e1c16b"/>
+            <stop offset="0%" stopColor="#f6d57a"/>
+            <stop offset="50%" stopColor="#c88d00"/>
+            <stop offset="100%" stopColor="#f6b204"/>
           </linearGradient>
           <radialGradient id="dial-cream" cx="50%" cy="42%" r="60%">
             <stop offset="0%" stopColor="var(--clock-face-hi)"/>
@@ -118,7 +140,7 @@ function AnalogISTClock({now}:{now:Date}){
         <line x1="120" y1="120" x2="120" y2="46" stroke="var(--clock-hand)" strokeWidth="2.8" strokeLinecap="round" transform={`rotate(${minDeg} 120 120)`}/>
         <line x1="120" y1="136" x2="120" y2="34" stroke="#b5333d" strokeWidth="1.4" strokeLinecap="round" transform={`rotate(${secDeg} 120 120)`}/>
         <circle cx="120" cy="120" r="5" fill="#b5333d"/>
-        <circle cx="120" cy="120" r="2" fill="#e5c879"/>
+        <circle cx="120" cy="120" r="2" fill="#f6d57a"/>
       </svg>
     </div>
     <div className="analog-digital">{digital}</div>
@@ -136,25 +158,33 @@ export function AshtayamClock(){
     return()=>clearInterval(id);
   },[]);
 
-  const slots=darshanConfig[season];
-  const hasVerified=darshanConfig.verified&&slots.length>0;
-  const result=hasVerified?computeDarshan(now,slots):null;
-  const rem=result?.remaining??0;
+  const verifiedSlots=darshanConfig[season];
+  const isOfficiallyVerified=darshanConfig.verified&&verifiedSlots.length>0;
+  const slots=isOfficiallyVerified?verifiedSlots:referenceSchedules[season];
+  const result=computeDarshan(now,slots);
+  const rem=result.remaining;
   const hrs=Math.floor(rem/3600);
   const mins=Math.floor((rem%3600)/60);
+  const secs=rem%60;
 
   const nowParts=getISTParts(now);
   const nowSec=nowParts.hour*3600+nowParts.minute*60+nowParts.second;
   const toSec=(hhmm:string)=>{const [h,m]=hhmm.split(':').map(Number);return h*3600+m*60;};
 
+  // Map current IST time onto the timeline bar between Mangala start and Shayan end
+  const firstStart=toSec(slots[0].start);
+  const lastEnd=toSec(slots[slots.length-1].end);
+  const nowPct=nowSec>=firstStart&&nowSec<=lastEnd
+    ?6+((nowSec-firstStart)/Math.max(1,lastEnd-firstStart))*88
+    :null;
+
   const cards=defaultAartis.map((meta,idx)=>{
-    const slot=hasVerified?slots[idx]:undefined;
-    let status:'pending'|'done'|'active'|'next'|'upcoming'='pending';
-    if(hasVerified&&slot){
-      if(result?.active===slot)status='active';
-      else if(result?.next===slot)status='next';
+    const slot=slots[idx];
+    let status:'done'|'active'|'next'|'upcoming'='upcoming';
+    if(slot){
+      if(result.active===slot)status='active';
+      else if(result.next===slot)status='next';
       else if(toSec(slot.end)<=nowSec)status='done';
-      else status='upcoming';
     }
     return {meta,slot,status};
   });
@@ -163,8 +193,7 @@ export function AshtayamClock(){
     if(s==='active')return tr('अभी','Now');
     if(s==='next')return tr('अगली','Next');
     if(s==='done')return tr('सम्पन्न','Done');
-    if(s==='upcoming')return tr('आगामी','Upcoming');
-    return tr('प्रतीक्षित','Pending');
+    return tr('आगामी','Upcoming');
   };
 
   return <div className="ashtayam-board">
@@ -175,23 +204,21 @@ export function AshtayamClock(){
         <div className="ashtayam-status-icon"><Clock size={22}/></div>
         <div className="ashtayam-status-copy">
           <small>
-            {hasVerified
-              ?(result?.active?tr('दर्शन खुले · सेवा काल','Darshan open · Seva in progress'):tr('पट बंद · दर्शन विराम','Curtains closed · Between darshans'))
-              :tr('आधिकारिक समय सारणी प्रतीक्षित','Official timetable pending confirmation')}
+            {result.active?tr('दर्शन खुले · सेवा काल','Darshan open · Seva in progress'):tr('पट बंद · दर्शन विराम','Curtains closed · Between darshans')}
           </small>
           <h3>
-            {hasVerified
-              ?(result?.active?`${tr('अभी','Now')}: ${t(result.active.label)}`:result?.next?`${tr('अगली','Next')}: ${t(result.next.label)}`:tr('दर्शन स्थिति','Darshan status'))
-              :tr('मंगला से शयन — अष्टयाम सेवा','Mangala to Shayan — Ashtayam Seva')}
+            {result.active
+              ?`${tr('अभी','Now')}: ${t(result.active.label)}`
+              :result.next
+                ?`${tr('अगली','Next')}: ${t(result.next.label)}`
+                :tr('मंगला से शयन — अष्टयाम सेवा','Mangala to Shayan — Ashtayam Seva')}
           </h3>
           <p>
-            {hasVerified&&result
-              ?(result.active
-                ?`${tr('समापन','Closes')} ${format12(result.active.end)} · ${hrs} ${tr('घं','h')} ${mins} ${tr('मि में','m left')}`
-                :result.next
-                  ?`${tr('खुलेंगे','Opens')} ${format12(result.next.start)} · ${hrs} ${tr('घं','h')} ${mins} ${tr('मि में','m')}`
-                  :'')
-              :tr('मंदिर द्वारा शीत एवं ग्रीष्मकालीन समय उपलब्ध कराए जाने पर लाइव स्थिति एवं उलटी गिनती सक्रिय होगी।','Live status and countdown will activate once verified winter and summer timings are provided by the temple.')}
+            {result.active
+              ?`${tr('समापन','Closes')} ${format12(result.active.end)} · ${hrs} ${tr('घं','h')} ${mins} ${tr('मि','m')} ${secs} ${tr('से में','s left')}`
+              :result.next
+                ?`${tr('खुलेंगे','Opens')} ${format12(result.next.start)} · ${hrs} ${tr('घं','h')} ${mins} ${tr('मि','m')} ${secs} ${tr('से में','s')}`
+                :''}
           </p>
         </div>
       </div>
@@ -204,12 +231,17 @@ export function AshtayamClock(){
               <button type="button" className={season==='winter'?'active':''} aria-pressed={season==='winter'} onClick={()=>setSeason('winter')}>{tr('शीत','Winter')}</button>
               <button type="button" className={season==='summer'?'active':''} aria-pressed={season==='summer'} onClick={()=>setSeason('summer')}>{tr('ग्रीष्म','Summer')}</button>
             </div>
-            <small>{hasVerified?tr('सत्यापित समय सारणी','Verified schedule'):tr('समय: मंदिर पुष्टि प्रतीक्षित','Timings pending confirmation')}</small>
+            <small>
+              {isOfficiallyVerified
+                ?tr('आधिकारिक समय सारणी','Official schedule')
+                :tr('संदर्भ समय · यात्रा पूर्व पुष्टि करें','Reference timings · Please confirm before visit')}
+            </small>
           </div>
         </div>
 
         <div className="ashtayam-timeline" aria-hidden="true">
           <div className="timeline-track"/>
+          {nowPct!==null&&<span className="timeline-now-marker" style={{left:`${nowPct}%`}}/>}
           {cards.map(({meta,slot,status})=>{
             const Icon=meta.icon;
             return <div
@@ -219,7 +251,7 @@ export function AshtayamClock(){
             >
               <div className="timeline-label">
                 <span><Icon size={13}/>{t(meta.short)}</span>
-                <small>{slot?format12(slot.start):tr('प्रतीक्षित','Pending')}</small>
+                <small>{slot?format12(slot.start):''}</small>
               </div>
               <span className="timeline-dot"/>
             </div>;
@@ -240,7 +272,7 @@ export function AshtayamClock(){
             return <div key={meta.key} className={`aarti-card ${status}`}>
               <Icon size={19} strokeWidth={1.6} className="aarti-card-icon"/>
               <h4>{t(meta.full)}</h4>
-              <p>{slot?`${format12(slot.start)} – ${format12(slot.end)}`:tr('समय प्रतीक्षित','Time pending')}</p>
+              <p>{slot?`${format12(slot.start)} – ${format12(slot.end)}`:''}</p>
               <span className={`aarti-pill ${status}`}>{statusText(status)}</span>
             </div>;
           })}
