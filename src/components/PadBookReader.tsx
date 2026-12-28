@@ -6,6 +6,7 @@ import {useLang} from './Language';
 import {Divider,Lotus} from './Ornaments';
 import type {SahityaWork} from '../data/content';
 import type {PadVerse} from '../data/hitChaurasi';
+import {transliterateToEnglish} from '../utils/transliterate';
 
 const HI_DIGITS=['०','१','२','३','४','५','६','७','८','९'];
 const toDevanagari=(n:number)=>String(n).replace(/\d/g,d=>HI_DIGITS[Number(d)]);
@@ -30,6 +31,7 @@ export function PadBookReader({work,totalPads,pads,fontSize,reading}:Props){
   });
   const [direction,setDirection]=useState<1|-1>(1);
   const [drawerOpen,setDrawerOpen]=useState(false);
+  const [showOriginalInEn,setShowOriginalInEn]=useState(false);
 
   const padNumbers=useMemo(()=>Array.from({length:totalPads},(_,i)=>i+1),[totalPads]);
 
@@ -119,7 +121,8 @@ export function PadBookReader({work,totalPads,pads,fontSize,reading}:Props){
       </div>
       <div className="pothi-pad-list" ref={listRef}>
         {padNumbers.map(num=>{
-          const firstLine=padMap.get(num)?.text.split('\n')[0]?.trim();
+          const rawFirst=padMap.get(num)?.text.split('\n')[0]?.trim();
+          const firstLine=rawFirst?(lang==='en'?transliterateToEnglish(rawFirst):rawFirst):undefined;
           return <button
             key={num}
             type="button"
@@ -165,7 +168,14 @@ export function PadBookReader({work,totalPads,pads,fontSize,reading}:Props){
                   <Lotus/>
                   <h2 className="pothi-pad-heading">{tr(`पद ${fmtNum(page)}`,`Pad ${page}`)}</h2>
                   <Divider/>
-                  {currentPad?<div className="pothi-verse-text" lang="hi">{currentPad.text}</div>:<p className="pothi-placeholder-copy">
+                  {currentPad?<>
+                    {lang==='en'&&<button type="button" className="pothi-script-toggle" onClick={()=>setShowOriginalInEn(v=>!v)}>
+                      {showOriginalInEn?'Show in English Script':'View Original (Devanagari)'}
+                    </button>}
+                    <div className="pothi-verse-text" lang={lang==='en'&&!showOriginalInEn?'en':'hi'}>
+                      {lang==='en'&&!showOriginalInEn?transliterateToEnglish(currentPad.text):currentPad.text}
+                    </div>
+                  </>:<p className="pothi-placeholder-copy">
                     {tr(
                       `${t(work.title)} के पद ${fmtNum(page)} का प्रामाणिक मूल ब्रजभाषा पाठ (एवं सरल भावार्थ) मंदिर द्वारा उपलब्ध कराए जाने पर यथावत इस पृष्ठ पर प्रकाशित किया जाएगा।`,
                       `The verified original Brajbhasha verse (and meaning) for Pad ${page} of ${t(work.title)} will be published on this page once supplied by the temple.`
@@ -174,7 +184,7 @@ export function PadBookReader({work,totalPads,pads,fontSize,reading}:Props){
                 </div>
 
                 <footer className="pothi-sheet-footer">
-                  <span className="pothi-mantra">श्री राधावल्लभ श्री हरिवंश</span>
+                  <span className="pothi-mantra">{tr('श्री राधावल्लभ श्री हरिवंश','Shri Radhavallabh Shri Harivansh')}</span>
                   <span className="pothi-folio">{fmtNum(page)}</span>
                 </footer>
               </div>

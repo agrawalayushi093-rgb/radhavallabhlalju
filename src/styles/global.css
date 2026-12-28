@@ -742,6 +742,10 @@ html,body{overflow-x:clip}
 .pothi-pad-heading{font-family:var(--heading);font-size:clamp(1.5rem,2.4vw,2.05rem);color:var(--blue);margin:2px 0 4px}
 .pothi-placeholder-copy{max-width:560px;margin:14px auto 0;line-height:1.8;color:var(--text)}
 .pothi-verse-text{white-space:pre-line;font-family:'Noto Serif Devanagari','Tiro Devanagari Hindi',Georgia,serif;font-weight:500;line-height:2.05;color:#2b1c0c;margin:18px auto 0;max-width:680px;width:100%;text-align:center;letter-spacing:.01em}
+.pothi-script-toggle{margin:12px auto 0;padding:5px 14px;border-radius:999px;border:1px solid #d8b256;background:#FFF8E6;color:#152350;font-size:.82rem;font-weight:600;transition:background .18s,border-color .18s}
+.pothi-script-toggle:hover{background:#FBEFD2;border-color:#F6B204}
+[data-theme="dark"] .pothi-script-toggle{background:#152041;border-color:#cfa34688;color:#f6d98c}
+[data-theme="dark"] .pothi-script-toggle:hover{background:#223564;border-color:#f6b204}
 [data-theme="dark"] .pothi-verse-text{color:#f5ebd0}
 .pothi-sheet-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:12px;border-top:1px dashed #d8b966;font-size:.86rem;color:#876121}
 .pothi-mantra{font-family:var(--heading);font-weight:600}
